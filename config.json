@@ -1,0 +1,10 @@
+{
+  "toolId": "harvest-exit",
+  "name": "HarvestExit",
+  "tagline": "Offline Harvest Active-Usage CSV Auditor & Editable Renewal Cost Calculator",
+  "proPriceUsd": 15,
+  "proZipFilename": "harvestexit-pro-offline-v1.zip",
+  "unlockPrefix": "HARV-PRO-",
+  "freeExportLimit": 200,
+  "checkoutUrl": ""
+}

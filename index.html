@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none';">
+  <title>HarvestExit — Offline Harvest Time Report CSV Usage Auditor &amp; Renewal Cost Comparator</title>
+  <meta name="description" content="Audit your Harvest Time Report CSV 100% offline before renewal. Count active seats, clients, projects, and tasks, plug in your Settings → Billing estimate, compare editable alternatives, and export a clean migration CSV.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HarvestExit — Offline Harvest Time Report CSV Usage Auditor &amp; Renewal Cost Comparator">
+  <meta property="og:description" content="Audit your Harvest Time Report CSV 100% offline before renewal. Count active seats, clients, projects, and tasks, compare editable alternatives, and export a clean migration CSV.">
+  <meta property="og:image" content="assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/og-image.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="badge ok">100% Offline • Strict CSP (connect-src 'none')</span>
+      <span class="badge">Active-Usage CSV Audit</span>
+      <span class="badge warn">100% Editable Rates • Zero Uploads</span>
+    </div>
+
+    <h1>Audit Your Harvest Active Usage &amp; Renewal Cost Offline</h1>
+    <p class="sub">
+      Harvest's public pricing starts from <strong>$9/seat/mo</strong> annual ($11 monthly) on Teams and <strong>$14/seat/mo</strong> annual ($17.50 monthly) on Enterprise, plus usage-based charges for additional active projects, clients, tasks, and invoices on Flex (or fixed usage on Unlimited) — with exact usage quotes shown only inside <code>Settings → Billing</code>. Drop your Harvest Time Report CSV locally to count actual active items and compare editable 1-year and 3-year alternatives.
+    </p>
+
+    <div class="info-grid">
+      <div class="card">
+        <h3>How Harvest Defines "Active"</h3>
+        <p>Per Harvest's help center, only projects, clients, tasks, and invoicing with logged activity in the billing cycle count as active. Deleted or unused items already do <strong>not</strong> count as active.</p>
+      </div>
+      <div class="card">
+        <h3>Flex vs. Unlimited Usage Fees</h3>
+        <p>Harvest does not publish unit usage rates on its public pricing page. Enter your exact quote from <code>Settings → Billing</code> below so every comparison reflects your real renewal bill.</p>
+      </div>
+      <div class="card">
+        <h3>Clean Migration Export</h3>
+        <p>Normalize your Harvest Time Report CSV locally for Clockify, Toggl Track, or self-hosted Kimai without uploading client names or billing hours to any third-party server.</p>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>Pricing Transparency Note:</strong> Media reports (such as BBC and Bloomberg coverage following Bending Spoons' 2025 acquisition) cited steep customer-reported renewal jumps, but exact usage tiers vary per account and are only visible in <code>Settings → Billing</code>. Every usage fee and alternative per-seat rate below is user-editable — always verify against your own Harvest billing screen before deciding.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">1. Drop or Paste Harvest Time Report CSV</h3>
+        <textarea id="csvInput" placeholder="Paste Harvest Time Report CSV here (Time → Reports → Export CSV)..."></textarea>
+        <div class="btn-row">
+          <button id="btnSample" class="primary" type="button">Load Synthetic Harvest CSV (9 Entries)</button>
+          <button id="btnAudit" type="button">Run Offline Audit</button>
+          <label class="btn" style="margin:0;">
+            Select CSV File
+            <input id="fileInput" type="file" accept=".csv,text/csv" style="display:none">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px;">2. Your Harvest Renewal Inputs (From <code>Settings → Billing</code>)</h3>
+        <div class="controls-grid">
+          <div>
+            <label for="optSeats">Paid Seats</label>
+            <input id="optSeats" type="number" min="1" step="1" value="10">
+          </div>
+          <div>
+            <label for="optPlan">Public Base Plan</label>
+            <select id="optPlan">
+              <option value="teams_annual">Teams Annual ($9/seat/mo base)</option>
+              <option value="teams_monthly">Teams Monthly ($11/seat/mo base)</option>
+              <option value="enterprise_annual">Enterprise Annual ($14/seat/mo base)</option>
+              <option value="enterprise_monthly">Enterprise Monthly ($17.50/seat/mo base)</option>
+            </select>
+          </div>
+          <div>
+            <label for="optUsageMo">Your Flex / Unlimited Usage Fee ($/mo)</label>
+            <input id="optUsageMo" type="number" min="0" step="10" value="120">
+          </div>
+        </div>
+        <div id="harvestSummaryLine" style="margin-top:14px;padding:12px;background:#0c1326;border:1px solid #263457;border-radius:8px;font-size:13px;color:#e8eefc;"></div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat"><div class="k">Active Seats (Logged Time)</div><div id="statSeats" class="v">0</div></div>
+      <div class="stat"><div class="k">Active Clients</div><div id="statClients" class="v">0</div></div>
+      <div class="stat warn"><div class="k">Active Projects</div><div id="statProjects" class="v">0</div></div>
+      <div class="stat"><div class="k">Active Tasks</div><div id="statTasks" class="v">0</div></div>
+      <div class="stat ok"><div class="k">Total Logged Hours</div><div id="statHours" class="v">0h</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h3 style="margin-bottom:10px;">3. Editable 1-Year &amp; 3-Year Alternative Cost Comparison</h3>
+      <div class="table-wrap">
+        <table class="alt-table">
+          <thead>
+            <tr>
+              <th>Tool (All Rates Editable)</th>
+              <th class="num">$/Seat/Mo</th>
+              <th class="num">Flat $/Mo</th>
+              <th class="num">1-Year Total</th>
+              <th class="num">3-Year Total</th>
+              <th class="num">Est. 1-Yr Diff vs Harvest</th>
+            </tr>
+          </thead>
+          <tbody id="altTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <strong style="font-size:15px;">4. Active Projects Breakdown (Logged Hours in CSV)</strong>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="btnExportCsv" class="primary" type="button">Export Normalized Migration CSV</button>
+          <button id="btnExportMd" type="button">Export Renewal Audit (.md)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Project</th>
+              <th class="num">Hours</th>
+              <th class="num">Entries</th>
+              <th class="num">Active Tasks</th>
+              <th>Activity Tag</th>
+            </tr>
+          </thead>
+          <tbody id="projTableBody">
+            <tr><td colspan="6" style="text-align:center;color:#9fb0d6;padding:24px;">Load the synthetic Harvest CSV or drop your Time Report CSV to audit active items offline.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pro-box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <strong style="font-size:15px;color:#fbbf24;">HarvestExit Pro Offline Kit — $15 One-Time</strong>
+          <p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">
+            Free mode audits unlimited CSV rows in-browser and exports up to 200 normalized rows. Unlock Pro for unlimited normalized CSV migration exports (ready for Clockify, Toggl Track, or Kimai) and a standalone offline ZIP.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="unlockInput" type="text" placeholder="HARV-PRO-XXXX" style="width:170px;">
+          <button id="btnUnlock" class="amber" type="button">Unlock Pro</button>
+        </div>
+      </div>
+      <div id="proStatus" style="margin-top:8px;font-size:12px;color:#9fb0d6;">Free tier active (up to 200 rows per normalized CSV export).</div>
+    </div>
+
+    <div class="faq">
+      <details>
+        <summary>Will archiving old projects with zero logged hours reduce my Harvest Flex bill?</summary>
+        <p>No — per Harvest's help center, unused or deleted projects with no logged time during the billing period already do not count as active. Only projects, clients, tasks, and invoices with activity in that cycle count. Use this audit to see which <em>currently active</em> low-hour projects could be consolidated going forward, and always verify against <code>Settings → Billing</code>.</p>
+      </details>
+      <details>
+        <summary>Does HarvestExit upload my client names or timesheet CSV?</summary>
+        <p>Never. All parsing and calculations run 100% locally in your browser under strict CSP (<code>connect-src 'none'</code>).</p>
+      </details>
+    </div>
+
+    <footer>
+      HarvestExit runs 100% offline in your browser with zero uploads. Harvest usage tiers are account-specific — confirm final numbers inside Harvest <code>Settings → Billing</code>.
+    </footer>
+  </div>
+
+  <script src="assets/affiliates.js"></script>
+  <script src="assets/harvestexit.js"></script>
+</body>
+</html>
