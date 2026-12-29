@@ -6,5 +6,7 @@
   "proZipFilename": "harvestexit-pro-offline-v1.zip",
   "unlockPrefix": "HARV-PRO-",
   "freeExportLimit": 200,
-  "checkoutUrl": ""
+  "checkoutUrl": "https://soldevtools.sell.app/product/harvestexit-offline-harvest-time-report-csv-usage-auditor-renewal-cost-comparator",
+  "proPriceLabel": "$15 one-time",
+  "offlinePro": false
 }
